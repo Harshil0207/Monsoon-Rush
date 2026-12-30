@@ -1,0 +1,50 @@
+﻿<!doctype html><title>Monsoon Rush controls test</title><body style="background:#173149;color:white;font:20px Arial"><div id="results">Loading</div><iframe src="./" width="390" height="844"></iframe><script>
+const frame=document.querySelector('iframe'),result=document.getElementById('results')
+const wait=ms=>new Promise(done=>setTimeout(done,ms))
+if(!location.search){frame.width=1280;frame.height=720}
+frame.onload=async()=>{
+ const play=frame.contentDocument.getElementById('play')
+ const started=performance.now()
+ while(play.disabled){
+  if(performance.now()-started>30000){result.textContent='Game initialization FAIL';return}
+  await wait(50)
+ }
+ if(location.search.includes('riders')){
+ const w=frame.contentWindow
+ frame.width=1060;frame.height=680
+ w.document.getElementById('play').click()
+ await wait(1300)
+ w.dispatchEvent(new KeyboardEvent('keydown',{key:'w',code:'KeyW'}))
+ await wait(2600)
+ w.dispatchEvent(new KeyboardEvent('keyup',{key:'w',code:'KeyW'}))
+ result.textContent='Rear glass test'
+ return
+ }
+ if(location.search.includes('layout')){
+ frame.contentDocument.getElementById('play').click()
+ result.textContent='Portrait • 390 × 844'
+ return
+ }
+ const w=frame.contentWindow,d=w.document,send=(key,code,type='keydown')=>w.dispatchEvent(new KeyboardEvent(type,{key,code}))
+ const check=(ok,msg)=>{result.textContent+=' '+msg+' '+(ok?'PASS':'FAIL')+' |'}
+ result.textContent='Smoke test |'
+ d.getElementById('play').click()
+ await wait(1000)
+ send('w','KeyW');await wait(3100);send('w','KeyW','keyup')
+ check(d.getElementById('load').textContent[0]>'0','Drive and pick up')
+ send('Escape','Escape')
+ check(d.body.dataset.mode==='paused','Pause')
+ send('r','KeyR')
+ await wait(400)
+ check(d.body.dataset.mode==='run'&&d.getElementById('time').textContent==='1:30'&&d.getElementById('load').textContent[0]==='0','Restart')
+ send('Escape','')
+ check(d.body.dataset.mode==='paused','Fallback pause')
+ send('Escape','')
+ check(d.body.dataset.mode==='run','Fallback')
+ send('Shift','ShiftLeft')
+ await wait(320)
+ check(d.getElementById('hud').classList.contains('boosting')&&Number(d.getElementById('speed').textContent)>0,'Shift boost')
+ send('Shift','ShiftLeft','keyup')
+ frame.remove()
+}
+</script>

@@ -1,0 +1,78 @@
+﻿<!doctype html><meta charset="utf-8"><title>Mobile checks</title>
+<style>body{background:#192431;color:white;font:15px Arial;margin:5px}iframe{border:0;display:block;margin-left:180px}#log{white-space:pre;font:14px monospace;position:absolute;left:1150px;top:5px}</style>
+<div id="log"></div><iframe width="390" height="844" src="meter.html"></iframe>
+<script>
+const frame=document.querySelector('iframe'),log=document.getElementById('log')
+const report=t=>log.textContent+=t+'\n'
+let measured=false
+window.onmessage=e=>{if(e.source===frame.contentWindow&&e.data.report){report(e.data.report);measured=true}}
+const wait=t=>new Promise(ok=>setTimeout(ok,t))
+const sizes=[[320,480],[320,568],[375,635,44,21],[360,640,24],[390,844,47,34],[412,915,28,18],[430,932,59,34],[568,265],[568,320],[667,375],[740,360,0,12,32],[844,390,0,21,47],[932,430,0,21,59]]
+frame.onload=async()=>{
+ const doc=frame.contentDocument,w=frame.contentWindow,$=s=>doc.querySelector(s)
+ const start=performance.now()
+ while($('#play').disabled){
+ if(performance.now()-start>30000){report('FAIL startup');return}
+ await wait(80)
+ }
+ async function size([width,height,top=0,bottom=0,side=0]){
+ frame.width=width;frame.height=height
+ for(const [name,px] of Object.entries({st:top,sb:bottom,sl:side,sr:side}))doc.documentElement.style.setProperty('--'+name,px+'px')
+ await wait(170)
+ frame.style.marginLeft=width<500?"560px":"180px"
+ const issues=[]
+ const run=doc.body.dataset.mode==='run'
+ const selectors=run?['.score','.timer','#guide','#tools','.bottom','.speed',...Array.from(doc.querySelectorAll('[data-key]'),b=>'[data-key='+b.dataset.key+']')]:['.location','#tools','#logo','#actions','.record']
+ const boxes=[]
+ for(const name of selectors){
+ const rect=$(name).getBoundingClientRect()
+ if(rect.width<1||rect.left<side-1||rect.right>width-side+1||rect.top<top-1||rect.bottom>height-bottom+1)issues.push(name+' bounds')
+ if(name.includes('data-key')&&Math.min(rect.width,rect.height)<44)issues.push(name+' size')
+ for(const [id,r] of boxes)if(rect.left<r.right-1&&rect.right>r.left+1&&rect.top<r.bottom-1&&rect.bottom>r.top+1)issues.push(id+' vs '+name)
+ boxes.push([name,rect])
+ }
+ if(doc.querySelector('pre'))issues.push('shader error')
+ report(doc.body.dataset.mode+' '+width+'x'+height+' '+(issues.length?'FAIL '+issues.join(', '):'PASS'))
+ }
+ const pick=location.search.slice(1)
+ if(pick){
+ if(!pick.includes('home'))$('#play').click()
+ await size(sizes.find(s=>pick.includes(s[0]))||sizes[4])
+ return
+ }
+ $('#play').click()
+ while(!measured&&performance.now()-start<25000)await wait(120)
+ const button=k=>$('[data-key='+k+']')
+ const pointer=(id,from,action,to=from)=>{
+ const rect=button(to).getBoundingClientRect()
+ button(from).dispatchEvent(new w.PointerEvent('pointer'+action,{pointerId:id,pointerType:'touch',bubbles:true,cancelable:true,clientX:rect.left+rect.width*.5,clientY:rect.top+rect.height*.5}))
+ }
+ const bar=w.getComputedStyle(button('boost').querySelector('.charge'),'::before')
+ report('Boost meter '+(bar.backgroundColor==='rgb(88, 245, 239)'?'PASS':'FAIL'))
+ const held=(...keys)=>keys.every(k=>button(k).classList.contains('held'))
+ pointer(12,'right','down');pointer(17,'up','down');await wait(280)
+ report('Simultaneous turn + throttle '+(held('up','right')&&Number($('#speed').textContent)>0?'PASS':'FAIL'))
+ pointer(17,'up','move','boost');pointer(12,'right','move','drift');await wait(230)
+ report('Slide boost + steer + drift '+(held('boost','right','drift')&&$('#hud').classList.contains('boosting')?'PASS':'FAIL'))
+ pointer(17,'up','move','down')
+ pointer(12,'right','cancel')
+ report('Independent cancel and brake '+(held('down')&&!held('right')&&!held('drift')&&!held('boost')?'PASS':'FAIL'))
+ pointer(17,'up','up')
+ for(const dims of sizes)await size(dims)
+ $('#pause').click()
+ for(const mode of ['paused','help']){
+ if(mode==='help'){$('#home').click();$('#how').click()}
+ for(const [width,height,top=0,bottom=0,side=0] of sizes){
+ frame.width=width;frame.height=height
+ for(const [name,px] of Object.entries({st:top,sb:bottom,sl:side,sr:side}))doc.documentElement.style.setProperty('--'+name,px+'px')
+ await wait(60)
+ const r=$('article').getBoundingClientRect()
+ if(doc.body.dataset.mode!==mode||r.top<top||r.bottom>height-bottom||r.left<side||r.right>width-side||$('article').scrollWidth>$('article').clientWidth)report(mode+' '+width+'x'+height+' FAIL panel')
+ }
+ }
+ $('#home').click()
+ for(const dims of sizes)await size(dims)
+ $('#play').click();await size(sizes[4])
+ report('Complete')
+}
+</script>

@@ -1,0 +1,50 @@
+﻿<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Monsoon Rush</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./mobile.css"></head>
+<body data-mode="home">
+<div id="shade"></div>
+<div class="home location"><i data-icon="pin"></i>NAVAPUR, INDIA</div>
+<div id="tools"><button id="sound" aria-label="Toggle sound"></button><button id="expand" aria-label="Toggle fullscreen"><i data-icon="expand"></i></button><button id="pause" aria-label="Pause"><i data-icon="pause"></i></button></div>
+<main class="home">
+<svg id="logo" viewBox="0 0 535 282" role="img" aria-label="Monsoon Rush">
+<defs>
+<path id="o" fill-rule="evenodd" d="M0 13 13 0H52L63 11V88L51 100H12L0 89ZM22 20V80H41V20Z"/>
+<path id="n" d="M0 0H22L43 52 41 0H63V100H42L20 48 22 100H0Z"/>
+<path id="s" d="M0 12 12 0H52L63 11V30H41V19H22V38L53 42 63 52V88L51 100H10L0 90V69H22V81H41V61L10 57 0 47Z"/>
+<linearGradient id="yellow" x2="0" y2="1"><stop stop-color="#ffec48"/><stop offset="1" stop-color="#ffae00"/></linearGradient>
+</defs>
+<g transform="translate(55 6) skewX(-11)">
+<g fill="#f9f7ea"><path d="M0 0H27L38 42 49 0H76V100H55V44L44 81H32L21 44V100H0Z"/>
+<use href="#o" x="81"/><use href="#n" x="149"/><use href="#s" x="217"/><use href="#o" x="285"/><use href="#o" x="353"/><use href="#n" x="421"/></g>
+<g transform="translate(13 107) scale(1.75 1.59)" fill="url(#yellow)">
+<path fill-rule="evenodd" d="M0 0H52L64 12V52L52 63 68 100H42L29 65H23V100H0V81L15 79 0 78ZM23 19V45H41V19Z"/>
+<path d="M70 0H93V80H111V0H134V88L122 100H82L70 88Z"/>
+<use href="#s" x="139"/><path d="M207 0H230V38H249V0H272V100H249V60H230V100H207Z"/>
+</g>
+<path fill="#ffcf16" d="M-19 116H22V126H-7ZM-32 134H18V142H-12ZM-10 150H20V156H4Z"/>
+</g></svg>
+<div id="actions"><button class="primary" id="play" disabled><i data-icon="play"></i><span>Loading…</span></button><button class="secondary" id="how" disabled><i data-icon="book"></i>How to play</button></div>
+</main>
+<div class="home record"><i data-icon="cup"></i><div>PERSONAL BEST<strong id="best">000000</strong></div></div>
+<section id="hud">
+<div class="score panel"><small>SCORE</small><b id="score"></b><span id="rescues"></span></div>
+<div class="timer panel"><b id="time"></b><div id="flood"><div></div></div><small id="level"></small></div>
+<div id="guide" class="panel"><i data-icon="arrow"></i><span></span></div>
+<div id="toast"></div>
+<div class="bottom panel"><div id="seats"></div><small id="load"></small></div>
+<div class="speed panel"><b id="speed"></b> KM/H<div class="desktopBoost">⇧ BOOST<div class="charge"></div></div></div>
+<div id="touch">
+ <div class="thumb turnPad" role="group" aria-label="Steering and drift">
+  <button data-key="drift"><i data-icon="skid"></i>DRIFT</button>
+  <button data-key="left" aria-label="Steer left"><i data-icon="left"></i></button>
+  <button data-key="right" aria-label="Steer right"><i data-icon="right"></i></button>
+ </div>
+ <div class="thumb pedals" role="group" aria-label="Pedals">
+  <button data-key="boost"><i data-icon="bolt"></i>BOOST<div class="charge"></div></button>
+  <button data-key="down" aria-label="Brake and reverse"><i data-icon="brake"></i>BRAKE</button>
+  <button data-key="up" aria-label="Accelerate"><i data-icon="gas"></i>GAS</button>
+ </div>
+</div>
+</section>
+<section id="dialog"><article><small id="kicker"></small><h1></h1><div id="details"></div><button id="continue" class="primary"></button><button id="retry" class="secondary">Restart</button><button id="home" class="secondary">Main menu</button></article></section>
+<script type="module" src="./meter.js"></script></body></html>
